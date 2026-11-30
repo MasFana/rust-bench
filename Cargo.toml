@@ -1,0 +1,28 @@
+[package]
+name = "rust-bench"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "HTTP load and stress tester with coordinated-omission-corrected latency and JSON output"
+license = "MIT"
+keywords = ["benchmark", "load-testing", "http", "cli"]
+categories = ["command-line-utilities", "development-tools::testing"]
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "signal", "sync"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2"] }
+hdrhistogram = "7"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+num_cpus = "1"
+humantime = "2"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
