@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "rust-bench",
+    "version": "0.1.0"
+  },
+  "timestamp": "2026-11-30T06:44:29.510808016+00:00",
+  "target": {
+    "url": "https://s.fmo.qzz.io/demo11/dashboard",
+    "method": "GET"
+  },
+  "config": {
+    "load_model": "closed",
+    "ramp": false,
+    "concurrency": 50,
+    "duration_s": 30.0,
+    "warmup_s": 5.0,
+    "timeout_ms": 10000,
+    "max_inflight": 1024,
+    "http2": false,
+    "keepalive": true,
+    "insecure": false,
+    "worker_threads": 12
+  },
+  "environment": {
+    "os": "linux",
+    "arch": "x86_64",
+    "logical_cpus": 12,
+    "worker_threads": 12
+  },
+  "summary": {
+    "measured_duration_s": 27.132,
+    "total_requests": 892,
+    "successful": 891,
+    "failed": 1,
+    "error_rate": 0.001121,
+    "throughput_rps": 32.877,
+    "bytes_received": 12026166,
+    "throughput_mbps": 3.546,
+    "max_inflight": 50
+  },
+  "latency_ms": {
+    "min": 232.32,
+    "mean": 1503.962,
+    "max": 8773.631,
+    "stddev": 1234.821,
+    "p50": 1188.863,
+    "p75": 1980.415,
+    "p90": 3174.399,
+    "p95": 3926.015,
+    "p99": 6234.111,
+    "p99.9": 8773.631,
+    "p99.99": 8773.631
+  },
+  "status_codes": {
+    "503": 1,
+    "200": 891
+  },
+  "errors": {},
+  "coordinated_omission_corrected": false,
+  "slo": {
+    "evaluated": false,
+    "passed": true,
+    "violations": []
+  },
+  "notes": [
+    "Closed workload model: fixed concurrency; each worker waits for its previous response."
+  ]
+}

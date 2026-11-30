@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "rust-bench",
+    "version": "0.1.0"
+  },
+  "timestamp": "2026-11-30T06:45:02.143873550+00:00",
+  "target": {
+    "url": "https://fana.alwaysdata.net/demo11/dashboard",
+    "method": "GET"
+  },
+  "config": {
+    "load_model": "closed",
+    "ramp": false,
+    "concurrency": 50,
+    "duration_s": 30.0,
+    "warmup_s": 5.0,
+    "timeout_ms": 10000,
+    "max_inflight": 1024,
+    "http2": false,
+    "keepalive": true,
+    "insecure": false,
+    "worker_threads": 12
+  },
+  "environment": {
+    "os": "linux",
+    "arch": "x86_64",
+    "logical_cpus": 12,
+    "worker_threads": 12
+  },
+  "summary": {
+    "measured_duration_s": 27.628,
+    "total_requests": 934,
+    "successful": 898,
+    "failed": 36,
+    "error_rate": 0.038544,
+    "throughput_rps": 33.807,
+    "bytes_received": 12292354,
+    "throughput_mbps": 3.559,
+    "max_inflight": 50
+  },
+  "latency_ms": {
+    "min": 190.976,
+    "mean": 1504.433,
+    "max": 9035.775,
+    "stddev": 2224.887,
+    "p50": 313.343,
+    "p75": 1817.599,
+    "p90": 4935.679,
+    "p95": 7196.671,
+    "p99": 8798.207,
+    "p99.9": 9035.775,
+    "p99.99": 9035.775
+  },
+  "status_codes": {
+    "503": 36,
+    "200": 898
+  },
+  "errors": {},
+  "coordinated_omission_corrected": false,
+  "slo": {
+    "evaluated": false,
+    "passed": true,
+    "violations": []
+  },
+  "notes": [
+    "Closed workload model: fixed concurrency; each worker waits for its previous response."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "rust-bench",
+    "version": "0.1.0"
+  },
+  "timestamp": "2026-11-30T06:40:55.977479403+00:00",
+  "target": {
+    "url": "https://snip.fmo.qzz.io/",
+    "method": "GET"
+  },
+  "config": {
+    "load_model": "closed",
+    "ramp": false,
+    "concurrency": 50,
+    "duration_s": 30.0,
+    "warmup_s": 5.0,
+    "timeout_ms": 10000,
+    "max_inflight": 1024,
+    "http2": false,
+    "keepalive": true,
+    "insecure": false,
+    "worker_threads": 12
+  },
+  "environment": {
+    "os": "linux",
+    "arch": "x86_64",
+    "logical_cpus": 12,
+    "worker_threads": 12
+  },
+  "summary": {
+    "measured_duration_s": 27.687,
+    "total_requests": 593,
+    "successful": 592,
+    "failed": 1,
+    "error_rate": 0.001686,
+    "throughput_rps": 21.418,
+    "bytes_received": 6716832,
+    "throughput_mbps": 1.941,
+    "max_inflight": 50
+  },
+  "latency_ms": {
+    "min": 1567.744,
+    "mean": 2348.821,
+    "max": 10002.431,
+    "stddev": 1059.517,
+    "p50": 1804.287,
+    "p75": 3100.671,
+    "p90": 3303.423,
+    "p95": 4591.615,
+    "p99": 6205.439,
+    "p99.9": 10002.431,
+    "p99.99": 10002.431
+  },
+  "status_codes": {
+    "200": 592
+  },
+  "errors": {
+    "timeout": 1
+  },
+  "coordinated_omission_corrected": false,
+  "slo": {
+    "evaluated": false,
+    "passed": true,
+    "violations": []
+  },
+  "notes": [
+    "Closed workload model: fixed concurrency; each worker waits for its previous response."
+  ]
+}

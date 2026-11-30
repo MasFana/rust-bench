@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "rust-bench",
+    "version": "0.1.0"
+  },
+  "timestamp": "2026-11-30T07:07:24.387482624+00:00",
+  "target": {
+    "url": "https://s.fana.my.id/",
+    "method": "GET"
+  },
+  "config": {
+    "load_model": "closed",
+    "ramp": false,
+    "concurrency": 1,
+    "duration_s": 15.0,
+    "warmup_s": 2.0,
+    "timeout_ms": 10000,
+    "max_inflight": 1024,
+    "http2": false,
+    "keepalive": true,
+    "insecure": false,
+    "worker_threads": 12
+  },
+  "environment": {
+    "os": "linux",
+    "arch": "x86_64",
+    "logical_cpus": 12,
+    "worker_threads": 12
+  },
+  "summary": {
+    "measured_duration_s": 13.267,
+    "total_requests": 48,
+    "successful": 48,
+    "failed": 0,
+    "error_rate": 0.0,
+    "throughput_rps": 3.618,
+    "bytes_received": 726912,
+    "throughput_mbps": 0.438,
+    "max_inflight": 1
+  },
+  "latency_ms": {
+    "min": 217.728,
+    "mean": 278.591,
+    "max": 460.799,
+    "stddev": 58.292,
+    "p50": 278.783,
+    "p75": 295.679,
+    "p90": 332.287,
+    "p95": 442.879,
+    "p99": 460.799,
+    "p99.9": 460.799,
+    "p99.99": 460.799
+  },
+  "status_codes": {
+    "200": 48
+  },
+  "errors": {},
+  "coordinated_omission_corrected": false,
+  "slo": {
+    "evaluated": false,
+    "passed": true,
+    "violations": []
+  },
+  "notes": [
+    "Closed workload model: fixed concurrency; each worker waits for its previous response."
+  ]
+}

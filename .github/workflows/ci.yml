@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: fmt, clippy, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test --all
+
+  static:
+    name: static builds (x64, arm64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Cache musl cross toolchains
+        uses: actions/cache@v4
+        with:
+          path: ~/.musl-cross
+          key: musl-cross-x86_64-aarch64
+
+      - name: Install musl cross toolchains
+        run: |
+          mkdir -p "$HOME/.musl-cross"
+          for arch in x86_64 aarch64; do
+            if [ ! -d "$HOME/.musl-cross/$arch-linux-musl-cross" ]; then
+              curl -sSL "https://musl.cc/$arch-linux-musl-cross.tgz" \
+                | tar xz -C "$HOME/.musl-cross"
+            fi
+          done
+
+      - name: Build all targets
+        run: |
+          export MUSL_CROSS_X64="$HOME/.musl-cross/x86_64-linux-musl-cross"
+          export MUSL_CROSS_ARM64="$HOME/.musl-cross/aarch64-linux-musl-cross"
+          ./scripts/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-bench-binaries
+          path: dist/
+          if-no-files-found: error
