@@ -9,16 +9,17 @@ Binaries (repo root = crate root of this skill's project):
 
 | Path | Target | Linkage |
 |---|---|---|
-| `dist/rust-bench-musl64` | x86_64-unknown-linux-musl | static-pie — portable, no glibc |
+| `dist/rust-bench-musl64` | x86_64-unknown-linux-musl | static-pie, portable |
+| `dist/rust-bench-arm64` | aarch64-unknown-linux-musl | static, ARM64 |
 | `dist/rust-bench-x64` | x86_64-unknown-linux-gnu | dynamic glibc |
 | `target/release/rust-bench` | host | after a plain `cargo build --release` |
 
-Prefer `dist/rust-bench-musl64` unless the host needs glibc-specific behaviour. All three
+Prefer `dist/rust-bench-musl64` on x86_64 and `dist/rust-bench-arm64` on ARM64. All
 are stripped, LTO, `--release`. Rust, `tokio` + `reqwest`(rustls), `HdrHistogram`.
 
-Rebuild both: `./scripts/build.sh`. Glibc only: `cargo build --release`. The musl build
-needs an x86_64 musl C compiler for `ring` (see README; set `MUSL_CROSS` or put
-`x86_64-linux-musl-gcc` on `PATH`).
+Rebuild all: `./scripts/build.sh` (or `make dist`). Glibc only: `cargo build --release`.
+The musl builds need an x86_64/aarch64 musl C compiler for `ring` (see README; set
+`MUSL_CROSS_X64` / `MUSL_CROSS_ARM64` or put `*-linux-musl-gcc` on `PATH`).
 
 Two workload models, one binary:
 
