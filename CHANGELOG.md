@@ -17,5 +17,5 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - SLO gates for p99, error rate, and minimum RPS, with exit code 1 on violation.
 - HTTP/2 prior knowledge, insecure TLS, keepalive control, custom method, headers,
   inline and file bodies.
-- Static builds for x86_64 and aarch64 musl, plus x86_64 glibc.
+- Static builds for x86_64 and aarch64 (`+crt-static`, glibc).
 - CI (fmt, clippy, tests, cross builds) and tagged release automation.

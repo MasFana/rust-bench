@@ -9,17 +9,17 @@ Binaries (repo root = crate root of this skill's project):
 
 | Path | Target | Linkage |
 |---|---|---|
-| `dist/rust-bench-musl64` | x86_64-unknown-linux-musl | static-pie, portable |
-| `dist/rust-bench-arm64` | aarch64-unknown-linux-musl | static, ARM64 |
-| `dist/rust-bench-x64` | x86_64-unknown-linux-gnu | dynamic glibc |
+| `dist/rust-bench-x64` | x86_64-unknown-linux-gnu | static-pie |
+| `dist/rust-bench-arm64` | aarch64-unknown-linux-gnu | static, ARM64 |
 | `target/release/rust-bench` | host | after a plain `cargo build --release` |
 
-Prefer `dist/rust-bench-musl64` on x86_64 and `dist/rust-bench-arm64` on ARM64. All
-are stripped, LTO, `--release`. Rust, `tokio` + `reqwest`(rustls), `HdrHistogram`.
+Both static builds run without libc. Prefer `dist/rust-bench-x64` on x86_64 and
+`dist/rust-bench-arm64` on ARM64. They are stripped, LTO, `--release`. Rust,
+`tokio` + `reqwest`(rustls, hickory DNS), `HdrHistogram`.
 
 Rebuild all: `./scripts/build.sh` (or `make dist`). Glibc only: `cargo build --release`.
-The musl builds need an x86_64/aarch64 musl C compiler for `ring` (see README; set
-`MUSL_CROSS_X64` / `MUSL_CROSS_ARM64` or put `*-linux-musl-gcc` on `PATH`).
+The arm64 target needs an aarch64 cross gcc for `ring` (see README; set `ARM64_CC` /
+`ARM64_TOOLCHAIN` or install `gcc-aarch64-linux-gnu`).
 
 Two workload models, one binary:
 
@@ -33,7 +33,7 @@ Two workload models, one binary:
 ## Recipes
 
 ```bash
-B=./dist/rust-bench-musl64
+B=./dist/rust-bench-x64
 
 # load, closed
 $B https://api.example.com/health -c 100 -d 60s --output json

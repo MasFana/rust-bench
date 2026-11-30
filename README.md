@@ -15,24 +15,28 @@ latency, JSON output, and SLO exit codes. Single Rust binary, no runtime depende
 Prebuilt binaries are attached to releases, or build your own:
 
 ```bash
-./scripts/build.sh      # x86_64 glibc + x86_64 musl + aarch64 musl, into dist/
+./scripts/build.sh      # static x86_64 + static aarch64, into dist/
 ```
 
 | Binary | Target | Linkage |
 |---|---|---|
-| `dist/rust-bench-x64` | x86_64-unknown-linux-gnu | dynamic glibc |
-| `dist/rust-bench-musl64` | x86_64-unknown-linux-musl | static |
-| `dist/rust-bench-arm64` | aarch64-unknown-linux-musl | static |
+| `dist/rust-bench-x64` | x86_64-unknown-linux-gnu | static-pie |
+| `dist/rust-bench-arm64` | aarch64-unknown-linux-gnu | static |
 
-The musl builds need a musl C compiler because `ring` (used by rustls) compiles C.
-Put `x86_64-linux-musl-gcc` / `aarch64-linux-musl-gcc` on `PATH`, or point
-`MUSL_CROSS_X64` / `MUSL_CROSS_ARM64` at the matching
-[musl.cc](https://musl.cc) toolchain root.
+Both are fully static (`+crt-static`), so they run on any Linux of the same
+architecture without libc. `ring` (used by rustls) compiles C, so building the
+arm64 target needs an aarch64 cross compiler: install `gcc-aarch64-linux-gnu` and
+`libc6-dev-arm64-cross` on Debian/Ubuntu, or set `ARM64_CC` / `ARM64_TOOLCHAIN` to a
+[Bootlin](https://toolchains.bootlin.com) toolchain root.
+
+Static glibc cannot resolve names through `getaddrinfo` (NSS uses `dlopen`, which
+crashes in a static binary), so these builds use the pure-Rust `hickory-resolver`.
+`/etc/hosts` and `/etc/resolv.conf` are still honored.
 
 ## Quick start
 
 ```bash
-B=./dist/rust-bench-musl64
+B=./dist/rust-bench-x64
 
 # closed load test
 $B https://api.example.com/health -c 100 -d 60s --warmup 5s --output json
@@ -49,6 +53,46 @@ $B https://api.example.com/health --rate-start 100 --rate-end 5000 \
 Other flags: `-n N` stop after N requests, `-X` method, `-H` header (repeatable),
 `-b` body, `--body-file`, `--http2`, `--insecure`, `--no-keepalive`, `--timeout`,
 `--threads`, `-q`, `--output-file`. `--help` lists everything.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A["CLI arguments"] --> B["Config::from_args<br/>validate URL, rates, limits"]
+    B --> C{"warmup set?"}
+    C -->|"yes"| D["discard samples until warmup ends"]
+    C -->|"no"| E["measure from first request"]
+    D --> F{"workload model"}
+    E --> F
+
+    F -->|"closed (-c N)"| G["N worker tasks<br/>each waits for its response"]
+    F -->|"open (-r, ramp)"| H["pacer sends at fixed rate<br/>semaphore bounds in-flight"]
+
+    G --> I["reqwest client<br/>keepalive, TLS, optional h2c"]
+    H --> I
+
+    I --> J["record sample in thread-local shard<br/>HdrHistogram + status/error counters"]
+
+    J --> K{"duration elapsed<br/>or Ctrl-C?"}
+    K -->|"no"| F
+    K -->|"yes"| L["merge shards"]
+
+    L --> M["report: percentiles, RPS, errors, SLO verdict"]
+
+    M --> N{"output mode"}
+    N -->|"human"| O["progress + report on stderr"]
+    N -->|"json"| P["pretty JSON on stdout"]
+    N -->|"ndjson"| Q["1 Hz interval lines, then final report"]
+
+    M --> R{"SLO thresholds"}
+    R -->|"none or pass"| S["exit 0"]
+    R -->|"violated"| T["exit 1"]
+```
+
+Each request is timed from its start in the closed model, and from its intended
+arrival time in the open model. The latter is what corrects coordinated omission.
+Samples go into per-thread histogram shards to keep contention low, and the shards
+are merged once at the end.
 
 ## Reading results
 
@@ -86,9 +130,9 @@ The toolchain is pinned in `rust-toolchain.toml`.
 
 ```
 src/main.rs                 implementation
-scripts/build.sh            cross-build x64, musl64, arm64
+scripts/build.sh            static x64 + arm64
 dist/                       build output (git ignored)
-results/                    saved benchmark runs
+results/                    local benchmark runs (git ignored)
 .github/workflows/          CI and release automation
 .agents/skills/rust-bench/  agent skill (usage and judging rules)
 ```
