@@ -1,5 +1,4 @@
 /target
-/dist
 /results
 *.log
 .DS_Store

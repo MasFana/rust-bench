@@ -12,7 +12,8 @@ latency, JSON output, and SLO exit codes. Single Rust binary, no runtime depende
 
 ## Install
 
-Prebuilt binaries are attached to releases, or build your own:
+Prebuilt static binaries are committed in `dist/` (also attached to releases), so a
+clone is ready to run. To rebuild them:
 
 ```bash
 ./scripts/build.sh      # static x86_64 + static aarch64, into dist/
@@ -131,7 +132,7 @@ The toolchain is pinned in `rust-toolchain.toml`.
 ```
 src/main.rs                 implementation
 scripts/build.sh            static x64 + arm64
-dist/                       build output (git ignored)
+dist/                       prebuilt static binaries (x64, arm64) + SHA256SUMS
 results/                    local benchmark runs (git ignored)
 .github/workflows/          CI and release automation
 .agents/skills/rust-bench/  agent skill (usage and judging rules)
